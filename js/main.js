@@ -18,12 +18,12 @@ const stops = $$('.stop').map(el => ({
   side: { left: 1, right: -1 }[el.dataset.side] || 0,
 }));
 
-let vh = 1, drive = true, knots = [], navStops = [], maxScroll = 1, laneW = 1;
+let vh = 1, bw = 1, drive = true, knots = [], navStops = [], maxScroll = 1, laneW = 1;
 
 const root = document.documentElement;
 const mode = () => { root.classList.toggle('drive', drive); root.classList.toggle('flow', !drive); };
 function layout() {
-  vh = innerHeight;
+  vh = innerHeight; bw = root.clientWidth;
   drive = innerWidth >= 900 && vh >= 640 && !still.matches;
   mode();
   if (drive && stops.some(s => s.board && s.board.scrollHeight > vh - 96)) {
@@ -72,12 +72,13 @@ const scrollAtLane = x => {
   return a.at + (b.at - a.at) * clamp((x - a.x) / (b.x - a.x));
 };
 
-let focusShift = 0, current = null;
+let focusShift = 0, current = null, rolling = false;
 function paint(y) {
   // Nav rides up from the start line and docks at the top.
   const dock = clamp(y / (vh * .55)), e = 1 - (1 - dock) ** 3;
   nav.style.transform = `translate3d(0,${(1 - e) * (vh - (innerWidth < 900 ? 150 : 92))}px,0)`;
   nav.style.setProperty('--docked', clamp(dock * 2 - 1));
+  if (rolling !== dock > .5) $('#corner').classList.toggle('low', rolling = dock > .5);   // room beside the buttons once the nav has gone up
   const x = laneAt(y);
   marker.style.transform = `translate3d(${x * laneW}px,0,0)`;
   lit.style.transform = `scaleX(${x})`;
@@ -90,7 +91,6 @@ function paint(y) {
 
   const g = clamp(y / (vh * .75));
   hero.style.transform = `scale(${1 / (1 - .62 * g)})`; hero.style.opacity = clamp(1 - g * 1.7);
-  const bw = root.clientWidth;
   for (const s of stops) {
     if (!s.board) continue;
     const last = s === stops.at(-1), u = last ? (y - maxScroll) / s.h : (y - s.at) / s.h;
@@ -113,7 +113,7 @@ let scene = null, y = 0, speed = 0, last = performance.now();
 function frame(now) {
   const raw = Math.max(0, now - last) / 1000, dt = Math.min(.05, raw); last = now;
   const want = clamp(scrollY, 0, maxScroll), before = y;
-  y = still.matches ? want : y + (want - y) * (1 - Math.exp(-dt * 6.5));
+  y = still.matches ? want : y + (want - y) * (1 - Math.exp(-dt * 9.5));
   if (Math.abs(want - y) < .05) y = want;
   const m0 = metresAt(before), m = metresAt(y);
   speed += ((dt ? (m - m0) / dt : 0) - speed) * (1 - Math.exp(-dt * 5));

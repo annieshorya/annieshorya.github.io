@@ -130,7 +130,7 @@ main,#nav,#ask,#corner{transition:opacity .35s}
 /* sound and lap */
 #corner{position:fixed;z-index:16;left:20px;bottom:20px;display:flex;gap:10px}
 #corner button{background:#0c0716;border:1px solid #5c4590;color:var(--text)}#corner button:hover{background:#2a1a4c}
-@media(min-width:900px) and (max-width:1420px){#corner{flex-direction:column;gap:8px}}
+@media(min-width:900px) and (max-width:1420px){#corner:not(.low){flex-direction:column;gap:8px}}
 #sound.on{border-color:var(--pink)}
 [hidden]{display:none!important}
 #track.cut{opacity:0;transition:opacity .22s}
@@ -149,6 +149,7 @@ main,#nav,#ask,#corner{transition:opacity .35s}
 .after{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.quiet{background:none;border:1px solid #5c4590;color:var(--text)}.quiet:hover{background:#2a1a4c}
 /* flow mode: phones, short windows and reduced motion */
 .flow #start{height:100svh}
+.drive .hero{will-change:transform,opacity}
 .flow .hero{position:absolute;height:100svh}
 .flow .stop:not(#start){padding:38vh 16px 0;display:flex;justify-content:center}
 .flow .stop#contact:not(#start){padding-bottom:96px;min-height:100svh}

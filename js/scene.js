@@ -2,10 +2,8 @@
 // and sampled at any fraction of a metre, so there are no video frames to skip.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 const U = { uTime: { value: 0 }, uCar: { value: 0 }, uSpeed: { value: 0 } };
 const VERT = /* glsl */`
@@ -81,9 +79,9 @@ function label(text) {
 export async function createScene(canvas, lap, skills) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.setClearColor(0x040209);
   const gltf = await loadTrack();
   const world = gltf.scene, scene = new THREE.Scene(); scene.add(world);
+  scene.background = new THREE.Color().setRGB(4 / 255, 2 / 255, 9 / 255);   // the night sky, in linear light
 
   const mats = Object.fromEntries(Object.entries(FRAG).map(([k, f]) => [k, mat(f, { transparent: k === 'road' })]));
   const lamps = [];
@@ -126,23 +124,43 @@ export async function createScene(canvas, lap, skills) {
   const end = clip.duration - 1e-3;
 
   const camera = new THREE.PerspectiveCamera(47, 1, .1, 330);
-  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-  const composer = new EffectComposer(renderer, target);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .4, .45, .16);
-  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass());
+  // Three steps: draw the scene once with smoothed edges, blur a small copy for the glow, then add the two on screen.
+  // (The stock EffectComposer smooths the full-size picture several times over, which doubled the cost of a frame.)
+  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: false });
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .4, .45, .16), quad = new FullScreenQuad();
+  const finish = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tScene: { value: target.texture }, tGlow: { value: bloom.renderTargetsHorizontal[0].texture } },
+    vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D tScene, tGlow; varying vec2 u; void main(){ gl_FragColor = vec4(texture2D(tScene, u).rgb + texture2D(tGlow, u).rgb, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+  const pass = (material, to) => { quad.material = material; renderer.setRenderTarget(to); quad.render(renderer); };
+  function draw() {
+    renderer.autoClear = true; renderer.setRenderTarget(target); renderer.render(scene, camera); renderer.autoClear = false;
+    bloom.highPassUniforms.tDiffuse.value = target.texture; pass(bloom.materialHighPassFilter, bloom.renderTargetBright);
+    let from = bloom.renderTargetBright;
+    bloom.separableBlurMaterials.forEach((m, i) => {
+      const u = m.uniforms, across = bloom.renderTargetsHorizontal[i], down = bloom.renderTargetsVertical[i];
+      u.colorTexture.value = from.texture; u.direction.value.set(1, 0); pass(m, across);
+      u.colorTexture.value = across.texture; u.direction.value.set(0, 1); pass(m, down); from = down;
+    });
+    const g = bloom.compositeMaterial.uniforms; g.bloomStrength.value = bloom.strength; g.bloomRadius.value = bloom.radius;
+    pass(bloom.compositeMaterial, bloom.renderTargetsHorizontal[0]);
+    pass(finish, null);
+  }
 
   let ratio = Math.min(devicePixelRatio || 1, 1.25), w = 0, h = 0;
-  const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); composer.setPixelRatio(ratio); composer.setSize(w, h); };
+  const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); target.setSize(canvas.width, canvas.height); const k = Math.min(1, 860 / canvas.height); bloom.setSize(canvas.width * k, canvas.height * k); };
   size(); addEventListener('resize', size);
 
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; } }, { passive: true });
 
-  let calm = 1, shift = 0, fov = 0, clock = 0, lights = 0, slow = 0, count = 0;
+  let calm = 1, shift = 0, fov = 0, clock = 0, lights = 0, slow = 0, count = 0, tried = null, settled = false;
   // Ease from wherever the car and camera are now into a different stretch of the timeline.
   const held = { left: 0, of: 1, cp: new THREE.Vector3, cq: new THREE.Quaternion, vp: new THREE.Vector3, vq: new THREE.Quaternion }, v = new THREE.Vector3, look = new THREE.Matrix4, eye = new THREE.Vector3, aim = new THREE.Vector3, UP = new THREE.Vector3(0, 1, 0), tilt = new THREE.Quaternion, Z = new THREE.Vector3(0, 0, 1);
   const onRoad = (out, s, x, y) => { const [px, py, h] = lap.road(s); return out.set(px + x * Math.cos(h), y, -(py - x * Math.sin(h))); };
-  function drive(st) {
+  function drive(st, dt) {
     const h = lap.road(st.s)[2], yaw = Math.atan2(st.vx, Math.max(st.v, 22)) * 1.15;
     onRoad(car.position, st.s, st.x, 0);
     car.quaternion.setFromAxisAngle(UP, -h - yaw).multiply(tilt.setFromAxisAngle(Z, st.vx * .005));
@@ -150,8 +168,8 @@ export async function createScene(canvas, lap, skills) {
     camNode.position.copy(eye); camNode.quaternion.setFromRotationMatrix(look.lookAt(eye, aim, UP)).multiply(tilt.setFromAxisAngle(Z, -st.vx * .003));
     if (st.shake) { camNode.position.x += Math.sin(clock * 61) * st.shake * .12; camNode.position.y += Math.sin(clock * 47) * st.shake * .1; }
     tokens.forEach((t, i) => {
-      if (st.got.has(i)) t.pop = Math.min(1, t.pop + .06);
-      const k = 1 + t.pop * 1.6; t.spin.rotation.y = t.spin2.rotation.y = clock * 1.8 + i; t.o.scale.setScalar(k); t.o.position.y = t.pop * 2.4;
+      if (st.got.has(i)) t.pop = Math.min(1, t.pop + dt * 7);   // shrinks away before it reaches the camera
+      const k = Math.max(.01, 1 - t.pop); t.spin.rotation.y = t.spin2.rotation.y = clock * 1.8 + i; t.o.scale.setScalar(k); t.o.position.y = t.pop * 1.2;
       t.o.visible = t.pop < 1; t.below.visible = !t.pop; t.name.material.opacity = 1 - t.pop;
     });
   }
@@ -167,14 +185,20 @@ export async function createScene(canvas, lap, skills) {
     render(metres, speed, side, dt, still, raw = dt, pit = null, race = null) {
       if (race) { still = false; side = 0; speed = race.v * .9; metres = race.s; }
       if (pit) { side = 0; speed = 0; }
-      // Step resolution down, never up, if this device can't hold a steady rate.
-      if (!still && document.visibilityState === 'visible') {
-        if (raw < .25) { slow += raw; count++; } if (count >= 60) { if (slow / count > .0215 && ratio > .7) { ratio = Math.max(.7, ratio * .82); size(); } slow = count = 0; }
+      // If frames still arrive late, step the resolution down. If that doesn't help, the browser is
+      // holding the rate back (battery saver, say), so put the resolution back and leave it.
+      if (!still && !settled && document.visibilityState === 'visible' && raw < .25) {
+        slow += raw; if (++count >= 45) {
+          const mean = slow / count; slow = count = 0;
+          if (tried && mean > tried.mean * .93) { ratio = tried.ratio; settled = true; size(); }
+          else if (mean > .0185 && ratio > .7) { tried = { mean, ratio }; ratio = Math.max(.7, ratio * .84); size(); }
+          else tried = null;
+        }
       }
       if (!still) clock += dt;
       mixer.setTime(Math.min(end, Math.max(0, (pit ? pit.frame : metres) / 30)));
       if (pit) metres = pit.metres;
-      if (race) drive(race);
+      if (race) drive(race, dt);
       if (held.left > 0) {
         held.left = Math.max(0, held.left - dt); const t = held.left / held.of, e = t * t * (3 - 2 * t);
         car.position.lerp(held.cp, e); car.quaternion.slerp(held.cq, e); camNode.position.lerp(held.vp, e); camNode.quaternion.slerp(held.vq, e);
@@ -199,12 +223,19 @@ export async function createScene(canvas, lap, skills) {
       shift += (side - shift) * (still ? 1 : 1 - Math.exp(-dt * 7));
       camera.setViewOffset(w, h, -shift * w * .09, 0, w, h);
       bloom.strength = .4 + fov * .02;
-      composer.render(dt);
+      draw();
     },
   };
   // Draw every stretch of track once now, so no stretch has to be uploaded mid-scroll.
   const culled = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
   api.render(0, 0, 0, .016, false, 9);
-  culled.forEach(o => o.frustumCulled = true); items.visible = itemsBelow.visible = false;
+  culled.forEach(o => o.frustumCulled = true);
+  // Time a few busy frames now and choose a resolution this graphics chip can draw with room to spare.
+  const gl = renderer.getContext(), px = new Uint8Array(4), took = [];
+  for (let i = 0; i < 10; i++) { const t = performance.now(); api.render(420 + i, 40, 0, .016, false, 9); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i > 3) took.push(performance.now() - t); }
+  const cost = took.sort((a, b) => a - b)[2];
+  if (cost > 9) { ratio = Math.max(.75, ratio * Math.sqrt(9 / cost)); size(); }
+  clock = lights = fov = 0; api.cost = cost;
+  items.visible = itemsBelow.visible = false;
   return api;
 }

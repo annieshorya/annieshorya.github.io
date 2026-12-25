@@ -8,7 +8,7 @@ A scroll-driven race track. Blender builds the track, the car and the camera mot
 - `index.html`: all the words. `style.css`: the look.
 - `js/scene.js`: lights, reflections, playback. `js/main.js`: scroll, nav, boards, mail form.
 - `js/pits.js`: what each pit stop screen shows. Images and video are in `media/`.
-- `js/lap.js`: the playable lap and its skill list. `js/sound.js`: the engine and synth.
+- `js/lap.js`: the playable lap and its skill list. `js/sound.js`: the synth music and the car's quiet glide.
 - `js/bot.js`: the facts "Ask about me" can answer from. Add an entry to teach it something.
 
 Preview: `python -m http.server 4173`, then open http://localhost:4173
