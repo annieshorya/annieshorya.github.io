@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annie Shorya | Data, machine learning and security</title>
+<meta name="description" content="Annie Shorya builds data pipelines, machine-learning models and secure software in Sydney.">
+<link rel="canonical" href="https://annieshorya.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://annieshorya.github.io/">
+<meta property="og:title" content="Annie Shorya">
+<meta property="og:description" content="Data pipelines, machine-learning models and secure software. Take the drive.">
+<meta property="og:image" content="https://annieshorya.github.io/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07040d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 28 13 4h6l9 24' fill='none' stroke='%23ff2fc4' stroke-width='4'/><path d='M16 16v12' stroke='%234d7dff' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..800&family=Schibsted+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+<canvas id="track" aria-hidden="true"></canvas>
+
+<nav id="nav" aria-label="Sections">
+  <div class="lane" aria-hidden="true"><i class="lit"></i><b class="marker"></b></div>
+  <ul>
+    <li><a href="#start">Start</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section class="stop" id="start" data-stop="start">
+    <div class="hero">
+      <h1>Annie Shorya</h1>
+      <p>I build data pipelines, machine-learning models and secure software.</p>
+    </div>
+  </section>
+
+  <section class="stop" id="about" data-stop="about" data-side="left">
+    <div class="board">
+      <h2>I make messy data a little less messy</h2>
+      <p>I finished my Master of Computer Science at the University of Sydney in 2026, specialising in AI &amp; Data Science and Cybersecurity, with a Distinction average.</p>
+      <p>I like building things end to end, then checking whether they really work. I'm open to graduate roles in data engineering, data science, applied AI and security in Sydney.</p>
+      <dl class="skills">
+        <div><dt>Data</dt><dd>Python, SQL, Snowflake, Databricks, dbt, PostgreSQL, Power BI</dd></div>
+        <div><dt>ML and AI</dt><dd>scikit-learn, XGBoost, PyTorch, NLP, LangChain, RAG</dd></div>
+        <div><dt>Security</dt><dd>Penetration testing, OWASP Top 10, Nmap, SQLMap</dd></div>
+        <div><dt>Testing</dt><dd>Playwright, JMeter, Postman, GitHub Actions</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div id="projects">
+  <article class="stop" data-stop="p1" data-side="right" id="rosetta">
+    <div class="board">
+      <h2>Rosetta</h2>
+      <p>Three telco systems that disagree with each other, conformed into one governed customer model on Databricks.</p>
+      <p class="result"><strong>5,647</strong> bad rows out of 358,624 caught and kept with the rule they broke, so nothing disappears silently.</p>
+      <p>The same model gives the same answers on Snowflake and BigQuery, and an agent answers questions from governed data only. All data is synthetic.</p>
+      <p class="stack">Databricks, Unity Catalog, LangGraph, MLflow, Snowflake, BigQuery</p>
+      <p class="links"><button type="button" class="pit-in" data-pit="rosetta">Pit stop: see the numbers</button> <a href="https://github.com/annieshorya/rosetta">Code on GitHub</a></p>
+    </div>
+  </article>
+  <article class="stop" data-stop="p2" data-side="left" id="fleet">
+    <div class="board">
+      <h2>Fleet Knowledge Assistant</h2>
+      <p>Ask about US and Australian heavy-vehicle rules and get an answer that cites the document and page.</p>
+      <p class="result"><strong>6 of 6</strong> out-of-scope test questions refused, up from 0 of 6 with the first prompt.</p>
+      <p>I scored it on 40 test questions, then checked the AI grader against answers I labelled blind.</p>
+      <p class="stack">Python, LangChain, ChromaDB, OpenAI API, Streamlit</p>
+      <p class="links"><button type="button" class="pit-in" data-pit="fleet">Pit stop: watch the demo</button> <a href="https://github.com/annieshorya/fleet-knowledge-assistant">Code on GitHub</a></p>
+    </div>
+  </article>
+  <article class="stop" data-stop="p3" data-side="right" id="fuel">
+    <div class="board">
+      <h2>NSW Fuel Finder</h2>
+      <p>A live dashboard for finding cheap fuel, on a pipeline from the NSW Government price API to Snowflake.</p>
+      <p class="result"><strong>536,973</strong> price changes modelled from 2,455 stations, August to November 2026.</p>
+      <p>It began as a five-person course project. The warehouse, dbt models, orchestration and cloud layers are my own extension.</p>
+      <p class="stack">Python, Snowflake, dbt, Airflow, PostgreSQL, Power BI, Streamlit</p>
+      <p class="links"><button type="button" class="pit-in" data-pit="fuel">Pit stop: see the dashboards</button> <a href="https://nsw-fuel-price-pipeline.streamlit.app/">Open the dashboard</a> <a href="https://github.com/annieshorya/nsw-fuel-price-pipeline">Code on GitHub</a></p>
+    </div>
+  </article>
+  <article class="stop" data-stop="p4" data-side="left" id="credit">
+    <div class="board">
+      <h2>Credit Score Classification</h2>
+      <p>Predicting Poor, Standard or Good credit from about 100,000 monthly records.</p>
+      <p class="result"><strong>70.0%</strong> accuracy on customers the model has never seen. The usual random split says 81.5%.</p>
+      <p>That gap is leakage: the model was partly recognising people it had already met. I rebuilt the evaluation to hold out whole customers.</p>
+      <p class="stack">Python, XGBoost, scikit-learn, SMOTE, R</p>
+      <p class="links"><button type="button" class="pit-in" data-pit="credit">Pit stop: see the results</button> <a href="https://github.com/annieshorya/credit-score-classification">Code on GitHub</a></p>
+    </div>
+  </article>
+  <article class="stop" data-stop="p5" data-side="right" id="worksmart">
+    <div class="board">
+      <h2>WorkSmart AI</h2>
+      <p>Describe how your team works and it recommends one of five Copilot-style use cases, with a plain-language reason.</p>
+      <p class="result"><strong>46</strong> automated tests run on every change.</p>
+      <p>Every suggested workflow keeps a human review step, and a privacy check flags personal details before they go in.</p>
+      <p class="stack">React, Vite, JavaScript, Vitest, GitHub Actions</p>
+      <p class="links"><button type="button" class="pit-in" data-pit="worksmart">Pit stop: see the app</button> <a href="https://annieshorya.github.io/worksmart-ai/">Try the app</a> <a href="https://github.com/annieshorya/worksmart-ai">Code on GitHub</a></p>
+    </div>
+  </article>
+  <article class="stop" data-stop="p6" data-side="left" id="vulnerability">
+    <div class="board">
+      <h2>Vulnerability Assessment Lab</h2>
+      <p>A security review of a deliberately vulnerable Linux machine, from the network down to the database.</p>
+      <p class="result"><strong>13</strong> findings, 5 of them critical, including SQL injection and a leaked MFA seed.</p>
+      <p>I ranked each one in a risk matrix, then wrote the web-app fixes with tests that prove they work.</p>
+      <p class="stack">Nmap, SQLMap, Linux, Flask, pytest</p>
+      <p class="links"><button type="button" class="pit-in" data-pit="vulnerability">Pit stop: see the findings</button> <a href="https://github.com/annieshorya/vulnerability-assessment-lab">Code on GitHub</a></p>
+    </div>
+  </article>
+  </div>
+
+  <div id="experience">
+  <article class="stop" data-stop="exp1" data-side="right">
+    <div class="board">
+      <h2>PSAG Technologies</h2>
+      <p class="when">Software Engineer Intern, Sydney. June 2026 to now.</p>
+      <ul>
+        <li>Audited data integrity across more than 25 objects in the company's travel CRM.</li>
+        <li>Logged 40 to 50 defects, helped find fixes and retested them through to resolution.</li>
+        <li>Penetration-tested sign-in, sessions and access control on client portals.</li>
+        <li>Designed JMeter performance suites and wrote the load-testing strategy.</li>
+        <li>Turned the owner's requirements into user stories and demoed to the client.</li>
+      </ul>
+      <p>Returning in February 2027 as Business Analyst, QA and Pre-Sales Consultant.</p>
+    </div>
+  </article>
+  <article class="stop" data-stop="exp2" data-side="left">
+    <div class="board">
+      <h2>Study and earlier work</h2>
+      <dl class="log">
+        <div><dt>Master of Computer Science</dt><dd>University of Sydney, 2024 to 2026. Distinction average.</dd></div>
+        <div><dt>Bachelor of Computer Science (Honours)</dt><dd>University of Delhi, 2021 to 2024. First Division.</dd></div>
+        <div><dt>Customer service, Woolworths</dt><dd>2024 to November 2026. Night-shift replenishment and problem solving.</dd></div>
+        <div><dt>Sales associate, Calvin Klein</dt><dd>2024 to 2025.</dd></div>
+        <div><dt>Data Science: Productivity Tools</dt><dd>HarvardX verified certificate, May 2026.</dd></div>
+      </dl>
+    </div>
+  </article>
+  </div>
+
+  <section class="stop" id="contact" data-stop="contact" data-side="right">
+    <div class="board">
+      <h2>Send me a message</h2>
+      <form id="mail">
+        <label>Your name <input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Message <textarea name="message" rows="4" required maxlength="1500"></textarea></label>
+        <button type="submit">Write the email</button>
+        <p class="note" role="status">Opens your email app with this message ready to send.</p>
+      </form>
+      <p class="links"><a href="mailto:annieshorya@gmail.com">annieshorya@gmail.com</a> <a href="https://www.linkedin.com/in/annieshorya">LinkedIn</a> <a href="https://github.com/annieshorya">GitHub</a></p>
+    </div>
+  </section>
+</main>
+
+<section id="pit" role="dialog" aria-modal="true" aria-labelledby="pit-title" tabindex="-1" hidden>
+  <div class="screen" tabindex="0" aria-live="polite"></div>
+  <div class="pit-bar">
+    <div class="pit-text"><h2 id="pit-title"></h2><p class="caption"></p><p class="pit-links"></p></div>
+    <div class="pit-controls">
+      <div class="pager"><button type="button" class="prev" aria-label="Previous">&#8592;</button><span class="count"></span><button type="button" class="next" aria-label="Next">&#8594;</button></div>
+      <button type="button" class="drive-off">Back to the track</button>
+    </div>
+  </div>
+</section>
+
+<div id="corner">
+  <button id="play" type="button" hidden>Play a lap</button>
+  <button id="sound" type="button">Sound: off</button>
+</div>
+
+<section id="lap" role="dialog" aria-modal="true" aria-label="Playable lap" tabindex="-1" hidden>
+  <div class="hud"><p><strong class="got">0</strong> of 20 skills</p><p class="clock">0.0 s</p><button type="button" class="quit">Quit</button></div>
+  <p class="how"></p>
+  <p class="pick" aria-hidden="true"></p>
+  <div class="lap-end" hidden>
+    <h2 tabindex="-1"></h2><p class="line"></p>
+    <ul class="skills-got"></ul>
+    <div class="after"><button type="button" class="again">Drive again</button><button type="button" class="quiet to-projects">See the projects</button><button type="button" class="quiet to-contact">Contact me</button></div>
+  </div>
+</section>
+
+<button id="ask" type="button" aria-expanded="false" aria-controls="bot">Ask about me</button>
+<section id="bot" role="dialog" aria-label="Ask about Annie" hidden>
+  <header><h2>Ask about Annie</h2><button type="button" class="close" aria-label="Close">&times;</button></header>
+  <div class="log-chat" role="log" aria-live="polite" tabindex="0"></div>
+  <div class="chips"></div>
+  <form><input name="q" aria-label="Your question" placeholder="Has Annie used Snowflake?" autocomplete="off" maxlength="200"><button type="submit">Ask</button></form>
+</section>
+</body>
+</html>
